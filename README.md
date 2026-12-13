@@ -26,9 +26,9 @@ You say "150 g of cooked pasta for lunch". Claude searches, picks a serving, log
 
 ## Setup
 
-**1. Get API keys.** Create an app at [platform.fatsecret.com](https://platform.fatsecret.com) and copy the consumer key and consumer secret.
+**1. Get API keys.** Create an app at [platform.fatsecret.com](https://platform.fatsecret.com) and copy the **OAuth 1.0 Consumer Key and Consumer Secret**. The OAuth 2.0 Client Secret shown next to them is a different value and will not work here (calls fail with "Invalid signature").
 
-**2. Authorize your account (once).** Set the two variables, then run the auth command and follow the prompts. It prints a URL; sign in to FatSecret, allow access, and paste the verification code back.
+**2. Authorize your account (once).** Set the two variables, then run the auth command and follow the prompts. It prints a URL; sign in to FatSecret, allow access, and paste the verification code back. The sign-in page only takes an email and a password: if you normally use Google or another social login, first set a password with "Forgot password".
 
 ```
 FATSECRET_CONSUMER_KEY=...
@@ -66,9 +66,9 @@ Claude Desktop (`claude_desktop_config.json`):
 
 ## Notes
 
-- **API edition.** FatSecret does not document which methods the free Basic edition includes. If writing to the diary fails with an authorization error, check what your edition allows.
-- **IP restrictions.** FatSecret may restrict API keys by IP address. If calls fail with an invalid IP error, add your address in the FatSecret developer console.
-- **Units.** `log_food` takes a number of servings as listed by `get_servings`. After the first entry, compare the calories in `get_diary` with the serving's calories to confirm the scale.
+- **API edition.** FatSecret does not document which methods each edition includes. Searching and writing to the diary worked with a newly registered app; if a call fails with an authorization error, check what your edition allows.
+- **IP restrictions.** FatSecret can reject calls from addresses that are not in the allowed list of your app (error 21, "Invalid IP address detected"). Add your address in the FatSecret developer console.
+- **Units.** `log_food` takes `units` in the unit of the serving's `per` field: a serving with `per` = "100 g" and `units` = 150 logs 150 g, a serving with `per` = "1 medium" and `units` = 2 logs 2 medium.
 - **Dates** are `YYYY-MM-DD` and default to today in the local time zone.
 
 ## Development

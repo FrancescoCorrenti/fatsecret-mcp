@@ -66,8 +66,11 @@ def _request(http, url, params, token=None, secret="", verifier=None, callback=N
         if v:
             p[k] = v
     p["oauth_signature"] = sign(http, url, p, cs, secret)
-    # All params travel in the query string, which is also what gets signed.
-    req = ur.Request(f"{url}?{up.urlencode(p, quote_via=up.quote)}", data=b"" if http == "POST" else None, method=http)
+    q = up.urlencode(p, quote_via=up.quote)
+    if http == "POST":  # FatSecret reads signed params from the body on POST, from the query on GET
+        req = ur.Request(url, data=q.encode(), method=http, headers={"Content-Type": "application/x-www-form-urlencoded"})
+    else:
+        req = ur.Request(f"{url}?{q}", method=http)
     try:
         with ur.urlopen(req, timeout=30) as r:
             return r.read().decode()
@@ -124,17 +127,19 @@ def search_foods(query: str, max_results: int = 10) -> list[dict]:
     d = _api("foods.search", search_expression=query, max_results=min(max_results, 50))
     return [
         {"food_id": f["food_id"], "name": f["food_name"], "brand": f.get("brand_name"), "summary": f["food_description"]}
-        for f in _list(d.get("foods", {}).get("food"))
+        for f in _list((d.get("foods") or {}).get("food"))
     ]
 
 
 @mcp.tool()
 def get_servings(food_id: str) -> list[dict]:
-    """List the servings of a food with their serving_id and the nutrition of ONE such serving. Then call log_food."""
+    """List the servings of a food. Each has a serving_id and `per`, the quantity its nutrition refers to
+    (for example '100 g' or '1 medium'). Then call log_food."""
     d = _api("food.get.v4", food_id=food_id)
     return [
         {
             "serving_id": s["serving_id"],
+            "per": f"{float(s['number_of_units']):g} {s['measurement_description']}",
             "serving": s["serving_description"],
             "metric": f"{s.get('metric_serving_amount', '?')} {s.get('metric_serving_unit', '')}".strip(),
             "calories": s["calories"],
@@ -148,7 +153,8 @@ def get_servings(food_id: str) -> list[dict]:
 
 @mcp.tool()
 def log_food(food_id: str, serving_id: str, name: str, units: float = 1, meal: str = "other", date: str = "") -> dict:
-    """Add an entry to the diary. units is a multiple of the serving from get_servings (1.5 of a '100 g' serving = 150 g).
+    """Add an entry to the diary. units is the quantity in the unit of the serving's `per` from get_servings:
+    serving per='100 g' with units=150 logs 150 g; per='1 medium' with units=2 logs 2 medium.
     meal: breakfast, lunch, dinner or other. date: YYYY-MM-DD, default today. Afterwards call get_diary to report the day total."""
     meal = meal.lower()
     if meal not in MEALS:
@@ -165,7 +171,7 @@ def log_food(food_id: str, serving_id: str, name: str, units: float = 1, meal: s
 def get_diary(date: str = "") -> dict:
     """Entries and totals (calories, protein, carbs, fat) for a day. date: YYYY-MM-DD, default today."""
     day, days = _date(date)
-    es = _list(_api("food_entries.get.v2", user=True, date=days).get("food_entries", {}).get("food_entry"))
+    es = _list((_api("food_entries.get.v2", user=True, date=days).get("food_entries") or {}).get("food_entry"))
     tot = lambda k: round(sum(float(e[k]) for e in es), 1)
     return {
         "date": day.isoformat(),
