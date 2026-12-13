@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="fatsecret-mcp logo">
+  <rect width="256" height="256" rx="56" fill="#15803d"/>
+  <g fill="none" stroke="#fff" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="128" cy="128" r="52" stroke-width="10"/>
+    <g stroke-width="5">
+      <path d="M36 72v28a8 8 0 0 0 16 0V72M44 72v30M44 108v80"/>
+    </g>
+    <path d="M208 134v54" stroke-width="6"/>
+  </g>
+  <path d="M208 72Q232 103 208 134Z" fill="#fff"/>
+</svg>
