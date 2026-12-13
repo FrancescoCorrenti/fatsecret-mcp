@@ -69,6 +69,7 @@ Claude Desktop (`claude_desktop_config.json`):
 - **API edition.** FatSecret does not document which methods each edition includes. Searching and writing to the diary worked with a newly registered app; if a call fails with an authorization error, check what your edition allows.
 - **IP restrictions.** FatSecret can reject calls from addresses that are not in the allowed list of your app (error 21, "Invalid IP address detected"). Add your address in the FatSecret developer console.
 - **Units.** `log_food` takes `units` in the unit of the serving's `per` field: a serving with `per` = "100 g" and `units` = 150 logs 150 g, a serving with `per` = "1 medium" and `units` = 2 logs 2 medium.
+- **Regional products.** `search_foods` queries FatSecret's international database. Products that exist only in a regional one (for example Italian brands, visible on fatsecret.it) are not found, and the `region` search option is not available on every edition. `log_food` still accepts their ids: the food id is the `rid=` number and the serving id the `value` of the `portionid` option in the HTML of the regional product page. A serving id of `-1` means the page's base quantity (for example 100 g). Always read the day back with `get_diary` to check the scale.
 - **Dates** are `YYYY-MM-DD` and default to today in the local time zone.
 
 ## Development

@@ -21,7 +21,14 @@ AUTH = "https://authentication.fatsecret.com/oauth"
 TOKEN_FILE = Path(os.environ.get("FATSECRET_TOKEN_FILE") or Path.home() / ".fatsecret-mcp" / "token.json")
 MEALS = ("breakfast", "lunch", "dinner", "other")
 
-mcp = MCPServer("fatsecret")
+INSTRUCTIONS = (
+    "Search food names in English. Look up any weight, volume or count you are unsure of before logging, "
+    "and tell the user what you assumed. After logging, call get_diary and check each entry's calories "
+    "against the serving's calories times the quantity. If a skill named fatsecret-diary is available, "
+    "invoke it first."
+)
+
+mcp = MCPServer("fatsecret", instructions=INSTRUCTIONS)
 
 
 def _enc(s):
